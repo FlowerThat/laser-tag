@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Лазер Таг: играть онлайн и скачать</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Командный шутер: синие против красных, 8 карт, босс Дед и игра с другом по коду. Играй в браузере или скачай на Windows, Mac и Android.">
+<meta property="og:title" content="Лазер Таг"><meta property="og:description" content="Синие против красных. Играй прямо в браузере."><meta property="og:image" content="img/share.jpg">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="img/icon-192.png"><link rel="apple-touch-icon" href="img/icon-192.png"><meta name="theme-color" content="#241a2b">
+<style>
+@font-face{font-family:Handjet;src:url(play/handjet.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{color-scheme:dark;--ink:#fff3d6;--dark:#241a2b;--plum:#4a3850;--sand:#e8a64f;--hot:#ff5a36;--blue:#2a6fcf;--red:#c9402f}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
+body{margin:0;background:var(--dark);color:var(--ink);font:500 23px/1.35 Handjet,ui-monospace,monospace;overflow-x:clip}
+a{color:inherit}a:focus-visible,button:focus-visible{outline:4px solid #fff;outline-offset:3px}
+.in{max-width:1240px;margin:auto;padding-inline:20px}h2{font-size:clamp(38px,5vw,52px);line-height:1.05;margin:0 0 18px;font-weight:700}
+.b{display:inline-block;padding:14px 26px;font:700 28px/1.1 Handjet,monospace;text-decoration:none;border:0;cursor:pointer;background:var(--hot);color:#fff}.b:hover{filter:brightness(1.12)}.b.alt{background:var(--dark);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style></head><body>
+<style>
+.hero{min-height:min(92svh,900px);display:grid;align-items:start;background:linear-gradient(#241a2b99,#241a2b00 62%),url(img/hero.jpg) 50% 40%/cover}
+.hero .in{width:100%;margin-block:0;padding-block:34px}
+.hero h1{font-size:clamp(68px,13vw,150px);line-height:.86;margin:0 0 14px;font-weight:700;text-shadow:5px 5px 0 var(--dark)}
+.hero p{font-size:clamp(24px,3vw,32px);line-height:1.2;max-width:22em;margin:0 0 22px;text-shadow:2px 2px 0 var(--dark)}
+.go{display:flex;flex-wrap:wrap;gap:12px}.go .b{font-size:32px}
+</style>
+<header class="hero"><div class="in"><h1>Лазер Таг</h1>
+<p>Синие против красных. Боты слышат твои шаги, а в третьем раунде приходит Дед. Зови друга по коду и бейте его вместе.</p>
+<div class="go"><a class="b" href="play/">Играть онлайн</a><a class="b alt" href="#get">Скачать</a></div></div></header>
+<style>
+.get{background:var(--sand);color:var(--dark);padding-block:54px}
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:14px}
+.dl article{background:var(--dark);color:var(--ink);padding:20px;display:flex;flex-direction:column;gap:8px}
+.dl h3{margin:0;font-size:34px;line-height:1}.dl p{margin:0;font-size:20px;flex:1}.dl .b{text-align:center;font-size:24px}.dl small{font-size:18px;color:#d9c7b0}
+.dl .off{background:var(--plum);pointer-events:none}
+</style>
+<section class="get" id="get"><div class="in"><h2>Скачать игру</h2><div class="dl">
+<article><h3>Windows</h3><p>Нажми на архив правой кнопкой, «Извлечь все», и запусти LaserTag из новой папки. Если Windows спросит, нажми «Подробнее», потом «Выполнить в любом случае».</p><a class="b" data-f="LaserTag-Windows.zip" href="https://github.com/FlowerThat/laser-tag/releases/latest/download/LaserTag-Windows.zip">Скачать для ПК</a><small>110 МБ</small></article>
+<article><h3>Android</h3><p>Открой скачанный файл APK. Телефон попросит разрешить установку из браузера.</p><a class="b" data-f="LaserTag-Android.apk" href="https://github.com/FlowerThat/laser-tag/releases/latest/download/LaserTag-Android.apk">Скачать APK</a><small>1 МБ</small></article>
+<article><h3>Mac</h3><p>Распакуй и открой. Если Mac не даёт: Системные настройки, «Конфиденциальность и безопасность», «Всё равно открыть».</p><a class="b" data-f="LaserTag-Mac-M.zip" href="https://github.com/FlowerThat/laser-tag/releases/latest/download/LaserTag-Mac-M.zip">Mac с чипом M</a><small>94 МБ</small><a class="b" data-f="LaserTag-Mac-Intel.zip" href="https://github.com/FlowerThat/laser-tag/releases/latest/download/LaserTag-Mac-Intel.zip">Mac с Intel</a><small>100 МБ</small></article>
+<article><h3>iPhone и iPad</h3><p>Открой игру в Safari, нажми «Поделиться», потом «На экран Домой». Скачивать ничего не надо.</p><a class="b" href="play/">Открыть игру</a></article>
+</div></div></section>
+<style>
+.maps{padding-block:54px}.maps ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.maps img{display:block;width:100%;height:auto}.maps li{background:var(--plum);font-size:28px;font-weight:700;line-height:1}.maps span{display:block;padding:10px 12px 14px}
+@media(max-width:820px){.maps ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="maps"><div class="in"><h2>8 карт</h2><ul id="m"></ul></div></section>
+<style>
+.how{display:grid;grid-template-columns:1fr 1fr}.how>div{padding:48px max(20px,calc((100vw - 1240px)/2 + 20px))}.how>div:first-child{background:var(--blue);padding-right:40px}.how>div:last-child{background:var(--red);padding-left:40px}
+.how dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:0;font-size:24px}.how dt{font-weight:700}.how dd{margin:0}
+@media(max-width:820px){.how{grid-template-columns:1fr}.how>div,.how>div:first-child,.how>div:last-child{padding:36px 20px}}
+.un{padding-block:54px}.un p{max-width:36em;margin:0 0 20px}footer{padding:24px 0 40px;font-size:20px;color:#d9c7b0}
+</style>
+<section class="how"><div><h2>На компьютере</h2><dl><dt>WASD</dt><dd>ходить</dd><dt>Мышь</dt><dd>целиться и стрелять</dd><dt>Правая кнопка</dt><dd>прицел</dd><dt>Shift</dt><dd>идти тихо</dd><dt>C</dt><dd>сесть</dd><dt>Пробел</dt><dd>прыжок</dd><dt>R</dt><dd>зарядить</dd><dt>Q</dt><dd>сменить ружьё</dd></dl></div>
+<div><h2>На телефоне</h2><dl><dt>Слева</dt><dd>джойстик, лёгкий наклон это тихий шаг</dd><dt>Справа</dt><dd>веди пальцем и целься</dd><dt>«Огонь»</dt><dd>стреляй, кнопку можно тянуть</dd><dt>Трудно целиться?</dt><dd>включи «Автострельбу» в настройках</dd></dl></div></section>
+<section class="un"><div class="in"><h2>Играть с другом</h2><p>Один нажимает «Создать комнату» и говорит код. Другой нажимает «Войти по коду». Можно вместе против ботов или друг против друга.</p><a class="b" href="play/">Играть онлайн</a></div></section>
+<footer><div class="in">Лазер Таг. Игра бесплатная, без рекламы. Уровень хранится на твоём устройстве.</div></footer>
+<script>
+{
+document.getElementById('m').innerHTML=['Пустыня','Снежная база','Ночной город','Джунгли','Порт','Завод','Марс','Замок'].map((n,i)=>`<li><img src="img/map${i}.jpg" width="640" height="400" loading="lazy" alt="Карта ${n}"><span>${n}</span></li>`).join('');
+// программы лежат в разделе Releases на GitHub. Пока файл собирается, пишем об этом
+if(location.hostname.endsWith('.github.io')){const u=location.hostname.split('.')[0],r=location.pathname.split('/')[1],L=document.querySelectorAll('[data-f]');for(const a of L)a.href=`https://github.com/${u}/${r}/releases/latest/download/${a.dataset.f}`;
+fetch(`https://api.github.com/repos/${u}/${r}/releases/latest`).then(q=>q.status==404?{assets:[]}:q.ok?q.json():null).then(d=>{if(d)for(const a of L)if(!d.assets.some(x=>x.name==a.dataset.f)){a.classList.add('off');a.removeAttribute('href');a.nextElementSibling.textContent='Файл собирается, зайди чуть позже'}}).catch(()=>{})}
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script></body></html>

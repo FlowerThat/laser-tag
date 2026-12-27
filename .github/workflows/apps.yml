@@ -1,0 +1,47 @@
+# После каждой загрузки собирает программы для Windows, Mac и Android и кладёт их в Releases
+name: Собрать приложения
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: apps
+  cancel-in-progress: true
+jobs:
+  win-android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - run: app/android/build.sh
+      - run: app/electron/build.sh win
+      - uses: actions/upload-artifact@v4
+        with: { name: win-android, path: "dist/LaserTag-*.*", retention-days: 1 }
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: app/electron/build.sh mac
+      - uses: actions/upload-artifact@v4
+        with: { name: mac, path: "dist/LaserTag-Mac-*.zip", retention-days: 1 }
+  release:
+    needs: [win-android, mac]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: dl, merge-multiple: true }
+      - run: |
+          rm -f dl/*.idsig
+          gh release view v1.9 >/dev/null 2>&1 || gh release create v1.9 --title "Лазер Таг, Сборка 12" --notes "Игра для Windows, Mac и Android. Играть онлайн можно на сайте."
+          gh release upload v1.9 dl/LaserTag-* --clobber
