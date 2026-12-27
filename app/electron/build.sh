@@ -7,7 +7,8 @@ P="npx --yes @electron/packager@18.3.6 $W/src LaserTag --electron-version=33.2.0
 if [ "$1" = win ]; then
   $P --platform=win32 --arch=x64
   (cp icon.cjs "$W/" && cd "$W" && npm i --no-save resedit@1 >/dev/null 2>&1 && node icon.cjs "$W/out/LaserTag-win32-x64/LaserTag.exe" "$ROOT/img/LaserTag.ico") || echo "значок не поменялся, игра всё равно готова"
-  cd "$W/out" && mv LaserTag-win32-x64 "LaserTag" && rm -f "$OUT/LaserTag-Windows.zip" && (command -v zip >/dev/null && zip -qr "$OUT/LaserTag-Windows.zip" LaserTag || 7z a -tzip "$OUT/LaserTag-Windows.zip" LaserTag)
+  G="$W/out/LaserTag-win32-x64"; find "$G/locales" -name '*.pak' ! -name 'ru.pak' ! -name 'uk.pak' ! -name 'en-US.pak' -delete
+  makensis -V2 -DSRC="$G" -DOUT="$OUT/LaserTag-Setup.exe" -DICO="$ROOT/img/LaserTag.ico" setup.nsi
 else
   I="$W/i.iconset"; mkdir "$I"; for z in 16 32 128 256 512; do sips -z $z $z "$ROOT/img/icon-512.png" --out "$I/icon_${z}x${z}.png" >/dev/null; done; iconutil -c icns "$I" -o "$W/icon.icns"
   for a in arm64 x64; do

@@ -19,6 +19,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - run: app/android/build.sh
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq nsis
       - run: app/electron/build.sh win
       - uses: actions/upload-artifact@v4
         with: { name: win-android, path: "dist/LaserTag-*.*", retention-days: 1 }
@@ -31,9 +32,37 @@ jobs:
       - run: app/electron/build.sh mac
       - uses: actions/upload-artifact@v4
         with: { name: mac, path: "dist/LaserTag-Mac-*.zip", retention-days: 1 }
+  # ставит игру на настоящий Windows, запускает и удаляет
+  test-windows:
+    needs: win-android
+    runs-on: windows-latest
+    defaults:
+      run: { shell: pwsh }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: win-android, path: dl }
+      - name: Установка
+        run: |
+          $p = Start-Process dl/LaserTag-Setup.exe -ArgumentList '/S' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { exit 1 }
+          if (-not (Test-Path "$env:LOCALAPPDATA/Programs/LaserTag/LaserTag.exe")) { exit 1 }
+      - name: Ярлык на рабочем столе
+        run: |
+          $l = Get-ChildItem ([Environment]::GetFolderPath('Desktop')) -Filter '*.lnk' | Where-Object { (New-Object -ComObject WScript.Shell).CreateShortcut($_.FullName).TargetPath -like '*Programs\LaserTag\LaserTag.exe' }
+          if (-not $l) { exit 1 }; $l.Name
+      - name: Запуск игры
+        run: |
+          $p = Start-Process "$env:LOCALAPPDATA/Programs/LaserTag/LaserTag.exe" -PassThru
+          Start-Sleep 15; $p.Refresh(); if ($p.HasExited) { exit 1 }
+          "Окно: $($p.MainWindowTitle)"; if ($p.MainWindowHandle -eq 0) { exit 1 }
+          Get-Process LaserTag | Stop-Process -Force; Start-Sleep 3
+      - name: Удаление
+        run: |
+          Start-Process "$env:LOCALAPPDATA/Programs/LaserTag/Uninstall.exe" -ArgumentList '/S' -Wait; Start-Sleep 12
+          if (Test-Path "$env:LOCALAPPDATA/Programs/LaserTag/LaserTag.exe") { exit 1 }
   release:
-    needs: [win-android, mac]
-    if: ${{ !cancelled() }}
+    needs: [win-android, mac, test-windows]
+    if: ${{ !cancelled() && needs.test-windows.result == 'success' }}
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
