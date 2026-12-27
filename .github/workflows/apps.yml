@@ -48,13 +48,16 @@ jobs:
           if (-not (Test-Path "$env:LOCALAPPDATA/Programs/LaserTag/LaserTag.exe")) { exit 1 }
       - name: Ярлык на рабочем столе
         run: |
-          $l = Get-ChildItem ([Environment]::GetFolderPath('Desktop')) -Filter '*.lnk' | Where-Object { (New-Object -ComObject WScript.Shell).CreateShortcut($_.FullName).TargetPath -like '*Programs\LaserTag\LaserTag.exe' }
-          if (-not $l) { exit 1 }; $l.Name
+          $d = [Environment]::GetFolderPath('Desktop'); $l = Join-Path $d 'Лазер Таг.lnk'
+          "::notice::Рабочий стол: $((Get-ChildItem $d).Name -join ', ')"
+          if (-not (Test-Path $l)) { exit 1 }
+          Copy-Item $l "$env:TEMP/lt.lnk"; $t = (New-Object -ComObject WScript.Shell).CreateShortcut("$env:TEMP/lt.lnk").TargetPath
+          "::notice::Ярлык ведёт: $t"; if (-not (Test-Path $t)) { exit 1 }
       - name: Запуск игры
         run: |
           $p = Start-Process "$env:LOCALAPPDATA/Programs/LaserTag/LaserTag.exe" -PassThru
           Start-Sleep 15; $p.Refresh(); if ($p.HasExited) { exit 1 }
-          "Окно: $($p.MainWindowTitle)"; if ($p.MainWindowHandle -eq 0) { exit 1 }
+          "::notice::Окно: $($p.MainWindowTitle)"; if ($p.MainWindowHandle -eq 0) { exit 1 }
           Get-Process LaserTag | Stop-Process -Force; Start-Sleep 3
       - name: Удаление
         run: |
