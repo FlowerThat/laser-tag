@@ -274,8 +274,8 @@ async function askPuter(msgs){
   const r=await Promise.race([window.puter.ai.chat(msgs,{model:PB[S.brain].m,normalize:true}),new Promise((_,no)=>setTimeout(()=>no({code:'net'}),240000))]);
   const c=r?.message?.content,t=typeof c==='string'?c:Array.isArray(c)?c.map(x=>x.text||'').join(''):'';if(!t)throw{code:'net'};return t;
 }
-// Бесплатный мозг не любит, когда спрашивают толпой, поэтому пускаем по двое
-let busy=0;const queue=[];const enter=()=>busy<2?(busy++,Promise.resolve()):new Promise(ok=>queue.push(ok)),leave=()=>{const n=queue.shift();n?n():busy--};
+// Бесплатный мозг не любит, когда спрашивают толпой, поэтому пускаем по одному
+let busy=0;const queue=[];const enter=()=>busy<1?(busy++,Promise.resolve()):new Promise(ok=>queue.push(ok)),leave=()=>{const n=queue.shift();n?n():busy--};
 const cloudOn=()=>Date.now()>S.until;
 function drawBrain(){
   $('local').hidden=!!sample;$('brains').hidden=!!sample;drawPuter();$('lbar').hidden=!loading;$('lget').hidden=localOk;$('lget').disabled=!!loading;
@@ -299,11 +299,13 @@ async function complete(sys,msgs,o={}){
   if(cloudOn()&&navigator.onLine!==false){
     await enter();
     try{stop();o.onStart?.();
-      for(let k=0;k<4&&cloudOn();k++){
+      for(let k=0;k<6&&cloudOn();k++){
         const tc=new AbortController(),t=setTimeout(()=>tc.abort(),150000);sig.addEventListener('abort',()=>tc.abort());
         try{
           const r=await fetch(CLOUD,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'openai',messages:[{role:'system',content:sys},...msgs]}),signal:tc.signal}),after=+r.headers.get('retry-after')||0;
-          if(r.status===429&&after<=60&&k<3){await new Promise(x=>setTimeout(x,(after||8)*1000));stop();continue}
+          // «Подожди» и «лимит на сегодня» это разные ответы
+          if(r.status===402||r.status===429){const code=(await r.json().catch(()=>({})))?.error?.code;
+            if(code!=='FREE_LIMIT'&&after<=90&&k<5){clearTimeout(t);await new Promise(x=>setTimeout(x,(after||15)*1000+500));stop();continue}}
           if(r.status===402||r.status===429){S.until=Date.now()+Math.min(86400,Math.max(60,after))*1000;save();drawBrain();break}
           if(r.ok){const x=(await r.json()).choices?.[0]?.message?.content;if(x)return x}
           net=true;break;
