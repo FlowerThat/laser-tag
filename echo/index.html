@@ -41,6 +41,12 @@ progress{width:100%;accent-color:#fff}
 .tile svg{width:28px;height:28px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.tile span{overflow-wrap:anywhere;max-height:32px;overflow:hidden}.tile.mine{outline:2px solid #fff}
 #p-code{max-width:none;padding:12px 12px 12px 0;gap:8px}#ct{flex:1;resize:none;font:16px/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:auto;tab-size:2}
 #crew{display:grid;gap:4px}#crew div{display:flex;justify-content:space-between;gap:10px;background:#141414;border-radius:10px;padding:8px 12px;font-size:15px}#crew .on{background:#fff;color:#000}
+.step{grid-template-columns:22px minmax(0,1fr) auto!important;gap:10px!important;padding:4px 0}.step.now{background:none!important;padding:4px 0!important}
+.dot{width:22px;height:22px;min-height:0;padding:0;border-radius:50%;border:2px solid #666;background:none;display:grid;place-items:center;margin-top:1px;position:relative}.dot::before{content:"";position:absolute;inset:-12px}
+.dot svg{width:14px;height:14px;fill:none;stroke:#000;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;visibility:hidden}
+.done .dot{background:#fff;border-color:#fff}.done .dot svg{visibility:visible}.done .t{color:#8f8f8f}
+.now .dot{border-color:#fff;border-right-color:transparent;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){.now .dot{animation:none}}
+.step .t{font-weight:400}.now .t{font-weight:600}.del{background:none;color:#8f8f8f;padding:0 10px;min-height:28px;font-size:18px}
 #brains{display:flex;flex-wrap:wrap;gap:8px}#brains button[aria-pressed=true]{background:#fff;color:#000}
 #run{width:98vw;height:96vh;max-width:none;max-height:none;padding:8px;border:0;border-radius:14px;background:#000;color:#fff}
 #run[open]{display:flex;flex-direction:column;gap:8px}#run iframe{flex:1;width:100%;border:0;background:#fff}#run .row{justify-content:space-between;align-items:center;flex-wrap:nowrap}
@@ -57,7 +63,7 @@ progress{width:100%;accent-color:#fff}
 <button type="button" id="mic" hidden>Говорить</button><button type="button" class="stop" hidden>Стоп</button><button id="send" class="dark go">Отправить</button></form></div>
 <div class="p" id="p-goal"><div class="list"><label for="goal"><h2>Моя цель</h2></label><textarea id="goal" rows="2" maxlength="600" placeholder="Например: сделать сайт про мой канал"></textarea>
 <div class="row"><button id="doall" class="dark go">Выполнить</button><button id="plan" class="go">Только шаги</button><button id="openp" class="go" hidden>Открыть готовое</button><button class="stop" hidden>Стоп</button></div>
-<p class="hint" id="prog" role="status"></p><progress id="bar" max="20" value="0" hidden></progress><div id="crew"></div><div id="steps" class="list" style="padding:0;flex:none"></div></div>
+<p class="hint" id="prog" role="status"></p><progress id="bar" max="20" value="0" hidden></progress><div id="crew"></div><div id="steps" class="list" style="padding:0;flex:none;gap:4px"></div></div>
 <form id="sf"><input type="text" id="snew" aria-label="Новый шаг" placeholder="Добавить свой шаг" maxlength="300" autocomplete="off"><button>Добавить</button></form></div>
 <div class="p" id="p-srv"><div class="list">
 <h2>Мозг</h2><div id="brains"></div><p id="binfo" class="hint"></p><button id="plog" class="dark" hidden style="align-self:flex-start">Войти в Puter</button>
@@ -401,13 +407,12 @@ function drawSteps(){
   $('prog').textContent=n?`Сделано ${d} из ${n}`:'Напиши цель и нажми «Выполнить». Команда ИИ разобьёт её на шаги, до 20 штук, и всё сделает.';
   $('bar').hidden=!n;$('bar').max=n||1;$('bar').value=d;$('openp').hidden=cur!=='idle'||!S.build||!find(S.last||'-');
   $('crew').replaceChildren(...crew.map(w=>{const r=el('div',null,w.st==='пишет'||w.st==='проверяет'?'on':'');r.append(el('span',w.n),el('span',w.st));return r}));
-  $('steps').replaceChildren(...S.steps.map((s,i)=>{const r=el('div',null,'step'+(s.run?' now':'')),c=el('input'),b=el('div');
-    c.type='checkbox';c.checked=!!s.done;c.setAttribute('aria-label','Сделано: '+s.text);c.onchange=()=>{s.done=c.checked;save();drawSteps()};
-    b.append(el('strong',(i+1)+'. '+s.text),el('p',(WHO[s.who||s.kind]||'')+(s.run?', работает':''),'hint'));
+  $('steps').replaceChildren(...S.steps.map((s,i)=>{const r=el('div',null,'step'+(s.run?' now':s.done?' done':'')),c=el('button',null,'dot',()=>{s.done=!s.done;save();drawSteps()}),b=el('div');
+    c.innerHTML='<svg viewBox="0 0 24 24"><path d="M5 13l5 5 9-11"/></svg>';c.setAttribute('role','checkbox');c.setAttribute('aria-checked',!!s.done);c.setAttribute('aria-label',s.text);
+    b.append(el('div',s.text,'t'));if(s.run||s.kind==='me'&&!s.done)b.append(el('p',s.run?WHO[s.who||s.kind]+' работает':'Этот шаг делаешь ты','hint'));
     if(s.result){const p=el('p',s.result);p.style.cssText='margin:4px 0;white-space:pre-wrap;font-size:15px';b.append(p)}
     const l=el('div',null,'m');links(l,s.sources);if(l.children.length)b.append(l);
-    if(cur==='idle')b.append(el('button','Удалить шаг','lnk',()=>{S.steps.splice(S.steps.indexOf(s),1);save();drawSteps()}));
-    r.append(c,b);return r}));
+    r.append(c,b);if(cur==='idle'){const x=el('button','×','del',()=>{S.steps.splice(S.steps.indexOf(s),1);save();drawSteps()});x.setAttribute('aria-label','Удалить шаг: '+s.text);r.append(x)}return r}));
 }
 // Один работник: берёт свои шаги, спрашивает мозг и ставит галочки, только когда ответ пришёл
 async function work(name,steps,job){
