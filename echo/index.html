@@ -280,7 +280,7 @@ const cloudOn=()=>Date.now()>S.until;
 function drawBrain(){
   $('local').hidden=!!sample;$('brains').hidden=!!sample;drawPuter();$('lbar').hidden=!loading;$('lget').hidden=localOk;$('lget').disabled=!!loading;
   $('lget').textContent=S.local?'Включить мозг':'Скачать мозг (810 МБ)';
-  $('binfo').textContent=sample?'Страница открыта в Claude, поэтому думает Claude.':(cloudOn()?(S.brain==='free'?'Работает бесплатный мозг Pollinations, вход не нужен. Там около 30 ответов в день.':PB[S.brain].n+(puterIn()?' включён через Puter. Вопросы тратят баланс твоего аккаунта Puter. Если баланс кончится, включится бесплатный мозг.':' работает через Puter. Нажми «Войти в Puter». Пока ты не вошёл, отвечает бесплатный мозг.')):(S.brain!=='free'&&puterIn())?PB[S.brain].n+' включён через Puter. Бесплатный мозг отдыхает.':'Бесплатный мозг отдыхает до '+new Date(S.until).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})+': лимит на сегодня кончился.')+' Вопросы уходят на этот сервис, поэтому не пиши пароли и личные данные.';
+  $('binfo').textContent=sample?'Страница открыта в Claude, поэтому думает Claude.':(cloudOn()?(S.brain==='free'?'Работает бесплатный мозг Pollinations, вход не нужен. Он даёт около 30 ответов в день, один раз в 45 секунд, поэтому сайт делается минут пять.':PB[S.brain].n+(puterIn()?' включён через Puter. Вопросы тратят баланс твоего аккаунта Puter. Если баланс кончится, включится бесплатный мозг.':' работает через Puter. Нажми «Войти в Puter». Пока ты не вошёл, отвечает бесплатный мозг.')):(S.brain!=='free'&&puterIn())?PB[S.brain].n+' включён через Puter. Бесплатный мозг отдыхает.':'Бесплатный мозг отдыхает до '+new Date(S.until).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})+': лимит на сегодня кончился.')+' Вопросы уходят на этот сервис, поэтому не пиши пароли и личные данные.';
   if(!loading)$('linfo').textContent=localOk?'Свой мозг включён. Он без лимита и отвечает прямо на этом устройстве.':'Свой мозг работает на этом устройстве без лимита. Он слабее быстрого и включается, когда лимит кончился. Лучше качать на компьютере по Wi-Fi.';
 }
 </script>
@@ -303,9 +303,10 @@ async function complete(sys,msgs,o={}){
         const tc=new AbortController(),t=setTimeout(()=>tc.abort(),150000);sig.addEventListener('abort',()=>tc.abort());
         try{
           const r=await fetch(CLOUD,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'openai',messages:[{role:'system',content:sys},...msgs]}),signal:tc.signal}),after=+r.headers.get('retry-after')||0;
-          // «Подожди» и «лимит на сегодня» это разные ответы
-          if(r.status===402||r.status===429){const code=(await r.json().catch(()=>({})))?.error?.code;
-            if(code!=='FREE_LIMIT'&&after<=90&&k<5){clearTimeout(t);await new Promise(x=>setTimeout(x,(after||15)*1000+500));stop();continue}}
+          // Бесплатный мозг даёт один ответ раз в 45 секунд: короткую паузу ждём, длинная значит лимит на день
+          if((r.status===402||r.status===429)&&after<=90&&k<5){clearTimeout(t);
+            for(let n=(after||45)+1;n>0;n--){const z='Бесплатный мозг просит подождать: '+n+' с';state(cur,z);$('prog').textContent=z;await new Promise(x=>setTimeout(x,1000));stop()}
+            state(cur);drawSteps();continue}
           if(r.status===402||r.status===429){S.until=Date.now()+Math.min(86400,Math.max(60,after))*1000;save();drawBrain();break}
           if(r.ok){const x=(await r.json()).choices?.[0]?.message?.content;if(x)return x}
           net=true;break;
